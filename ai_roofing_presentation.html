@@ -1,0 +1,560 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#0d0d1a}
+.deck{width:100%;background:#0d0d1a}
+.slide{display:none;min-height:560px;position:relative}
+.slide.active{display:flex;flex-direction:column}
+.progress{height:3px;background:#1a1a3a}
+.pbar{height:3px;background:#e07020;transition:width .3s}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:#0a0a18;border-top:1px solid #1a1a3a}
+.nav button{background:#1a2e6e;color:#fff;border:none;padding:7px 18px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;transition:background .2s}
+.nav button:hover{background:#e07020}
+.nav button:disabled{background:#222;color:#555;cursor:not-allowed}
+.counter{font-size:11px;color:#555;font-weight:600}
+.thumbs{display:flex;gap:3px;padding:5px 14px;background:#0a0a18;overflow-x:auto;border-top:1px solid #1a1a3a}
+.th{min-width:48px;height:28px;border-radius:3px;background:#1a1a3a;cursor:pointer;border:1.5px solid transparent;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:7.5px;color:#666;font-weight:700;text-align:center;line-height:1.2;padding:2px 3px;transition:all .2s}
+.th.active{border-color:#e07020;background:#1a2e6e;color:#fff}
+.si{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+.cover{background:#0d0d1a;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;border-bottom:1px solid #1a1a3a}
+.cover .eyebrow{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#e07020;margin-bottom:14px}
+.cover h1{font-size:32px;font-weight:800;color:#fff;line-height:1.2;margin-bottom:10px}
+.cover h2{font-size:15px;font-weight:400;color:#7a8ab8;margin-bottom:28px;line-height:1.5}
+.cover .tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+.cover .tag{background:#1a2e6e;color:#7a9ee8;font-size:10px;font-weight:700;padding:4px 12px;border-radius:20px;border:1px solid #2a3e7e}
+.cover .meta{font-size:10px;color:#3a4a6e;line-height:2}
+.cover .timer{background:#1a1a3a;border:1px solid #2a2a5a;color:#7a8ab8;font-size:11px;font-weight:700;padding:5px 16px;border-radius:20px;display:inline-block;margin-top:14px}
+
+.sh{padding:14px 24px 12px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.sh.navy{background:#1a2e6e}
+.sh.orange{background:#c05010}
+.sh.teal{background:#0a5a70}
+.sh.green{background:#185a38}
+.sh.purple{background:#3a2878}
+.sh.red{background:#6a2828}
+.sh.slate{background:#2a3a5a}
+.sh.dark{background:#1a1a3a;border-bottom:1px solid #2a2a5a}
+.sn{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.15);font-size:13px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.st h2{font-size:16px;font-weight:800;color:#fff;line-height:1.1}
+.st p{font-size:9px;color:rgba(255,255,255,.7);margin-top:2px}
+.st{flex:1}
+.timer-pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:9px;font-weight:800;padding:3px 9px;border-radius:10px;white-space:nowrap}
+.cat{font-size:8px;font-weight:700;padding:2px 8px;border-radius:8px;white-space:nowrap}
+.cm{background:rgba(255,200,100,.2);color:#ffe0a0}
+.cc{background:rgba(100,200,255,.15);color:#a0d8ff}
+.cs{background:rgba(100,255,180,.15);color:#a0ffd0}
+
+.body{flex:1;display:grid;gap:0;overflow:hidden}
+.b2{grid-template-columns:1fr 1fr}
+.b3{grid-template-columns:1fr 1fr 1fr}
+.col{padding:14px 18px;border-right:1px solid #1a1a3a;display:flex;flex-direction:column;gap:10px;background:#0d0d1a}
+.col:last-child{border-right:none}
+
+.lbl{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#e07020;margin-bottom:5px}
+.lbl.blue{color:#5a8adf}
+.lbl.green{color:#5ab87a}
+.lbl.teal{color:#5ab8c8}
+
+.card{background:#131328;border:1px solid #1e1e42;border-radius:8px;padding:12px 14px}
+.card h4{font-size:12px;font-weight:700;color:#e8ecff;margin-bottom:5px}
+.card p{font-size:11px;color:#7a8ab8;line-height:1.6}
+.card.accent{border-left:3px solid #e07020;border-radius:0 8px 8px 0}
+.card.blue{border-left:3px solid #3a6adf;border-radius:0 8px 8px 0}
+.card.green{border-left:3px solid #2a8a4a;border-radius:0 8px 8px 0}
+.card.teal{border-left:3px solid #1a7a9a;border-radius:0 8px 8px 0}
+
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#131328;border:1px solid #1e1e42;border-radius:8px;padding:10px;text-align:center}
+.stat .val{font-size:22px;font-weight:800;color:#e07020;line-height:1}
+.stat .val.b{color:#5a8adf}
+.stat .val.g{color:#5ab87a}
+.stat p{font-size:9px;color:#5a6a8a;margin-top:4px;line-height:1.4}
+
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fstep{background:#131328;border:1px solid #1e1e42;border-radius:6px;padding:8px 12px;font-size:10px;color:#e8ecff;font-weight:600;text-align:center;flex:1;min-width:80px}
+.farrow{color:#e07020;font-size:14px;font-weight:800;flex-shrink:0}
+
+.quote{background:#1a0a2e;border-left:3px solid #7a4adf;border-radius:0 8px 8px 0;padding:12px 14px}
+.quote p{font-size:12px;color:#c8c0f8;line-height:1.7;font-style:italic}
+.quote .attr{font-size:9px;color:#5a4a8a;margin-top:6px;font-style:normal;font-weight:700}
+
+.prompt-box{background:#0a0a18;border:1px solid #2a2a5a;border-radius:8px;padding:12px 14px}
+.prompt-box .pl{font-size:8px;font-weight:800;color:#e07020;text-transform:uppercase;letter-spacing:.8px;margin-bottom:7px}
+.prompt-box p{font-size:10.5px;color:#8ab0e8;line-height:1.65;font-style:italic}
+.prompt-box strong{color:#e07020;font-style:normal;font-weight:700}
+
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.pill{font-size:9px;font-weight:700;padding:3px 9px;border-radius:12px}
+.pa{background:#2a1a0a;color:#e07020;border:1px solid #4a2a0a}
+.pb{background:#0a1a2a;color:#5a9adf;border:1px solid #0a2a4a}
+.pg{background:#0a1a0a;color:#5ab87a;border:1px solid #0a2a0a}
+.pt{background:#0a1a1a;color:#5ab8c8;border:1px solid #0a2a2a}
+
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini{background:#131328;border:1px solid #1e1e42;border-radius:7px;padding:10px 12px}
+.mini h5{font-size:11px;font-weight:700;color:#e8ecff;margin-bottom:4px}
+.mini p{font-size:10px;color:#6a7a9a;line-height:1.5}
+.mini .badge{display:inline-block;font-size:7.5px;font-weight:700;padding:1px 7px;border-radius:8px;margin-bottom:5px}
+.ba{background:#2a1a0a;color:#e07020}
+.bb2{background:#0a1a2a;color:#5a9adf}
+.bg{background:#0a1a0a;color:#5ab87a}
+
+.divider{border:none;border-top:1px solid #1a1a3a;margin:8px 0}
+
+.crit{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:14px 18px;background:#0d0d1a}
+.crit-card{background:#131328;border-top:3px solid;border-radius:0 0 8px 8px;padding:12px}
+.crit-card.c1{border-color:#5a8adf}
+.crit-card.c2{border-color:#e07020}
+.crit-card.c3{border-color:#5ab87a}
+.crit-card.c4{border-color:#c87adf}
+.crit-card h4{font-size:13px;font-weight:800;color:#e8ecff;margin-bottom:3px}
+.crit-card .letter{font-size:28px;font-weight:800;line-height:1;margin-bottom:6px}
+.crit-card.c1 .letter{color:#5a8adf}
+.crit-card.c2 .letter{color:#e07020}
+.crit-card.c3 .letter{color:#5ab87a}
+.crit-card.c4 .letter{color:#c87adf}
+.crit-card p{font-size:10px;color:#7a8ab8;line-height:1.5}
+.crit-card .ex{font-size:9px;color:#4a5a7a;margin-top:5px;font-style:italic}
+
+.evo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;padding:14px 18px;background:#0d0d1a}
+.evo-step{padding:12px 14px;border-right:1px solid #1a1a3a;position:relative}
+.evo-step:last-child{border-right:none}
+.evo-num{font-size:36px;font-weight:800;line-height:1;margin-bottom:4px;opacity:.3}
+.evo-step.e1 .evo-num{color:#5a8adf}
+.evo-step.e2 .evo-num{color:#e07020}
+.evo-step.e3 .evo-num{color:#5ab87a}
+.evo-label{font-size:15px;font-weight:800;margin-bottom:6px}
+.evo-step.e1 .evo-label{color:#5a8adf}
+.evo-step.e2 .evo-label{color:#e07020}
+.evo-step.e3 .evo-label{color:#5ab87a}
+.evo-step h4{font-size:11px;font-weight:700;color:#e8ecff;margin-bottom:4px}
+.evo-step p{font-size:10px;color:#6a7a9a;line-height:1.55}
+.evo-step ul{padding-left:14px;margin-top:4px}
+.evo-step ul li{font-size:10px;color:#6a7a9a;line-height:1.7}
+.evo-now{background:#0a1a0a;border:1px solid #1a3a1a;border-radius:6px;padding:7px 10px;margin-top:8px}
+.evo-now p{font-size:9px;color:#5ab87a;line-height:1.5;font-weight:600;font-style:normal}
+
+.closing{background:#0d0d1a;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}
+.closing h2{font-size:26px;font-weight:800;color:#fff;margin-bottom:8px}
+.closing p{font-size:14px;color:#5a6a8a;margin-bottom:20px;line-height:1.6;max-width:600px}
+.contact-box{background:#1a2e6e;border-radius:10px;padding:14px 24px;display:inline-block;margin-bottom:16px}
+.contact-box h3{font-size:15px;font-weight:800;color:#fff;margin-bottom:4px}
+.contact-box p{font-size:11px;color:rgba(255,255,255,.75);line-height:2}
+.closing .footnote{font-size:9px;color:#2a3a5a;line-height:2}
+</style>
+
+<div class="deck">
+<div class="progress"><div class="pbar" id="pb" style="width:9%"></div></div>
+<div id="slides">
+
+<!-- S0: COVER -->
+<div class="slide active">
+<div class="si"><div class="cover">
+  <div class="eyebrow">GAF Presentation — AI Edition 2025 / 2026</div>
+  <h1>AI for Residential Roofers:<br>Turning Marketing & Sales<br>into a Smarter System</h1>
+  <h2>How small residential roofing contractors can use AI<br>to compete, convert, and grow — starting today</h2>
+  <div class="tags">
+    <span class="tag">Marketing AI</span>
+    <span class="tag">Sales Automation</span>
+    <span class="tag">Prompt Engineering</span>
+    <span class="tag">SEO — AEO — GEO</span>
+    <span class="tag">Speed to Lead</span>
+    <span class="tag">Roofing Operations</span>
+  </div>
+  <div class="timer">45-Minute Session + 15-Minute Q&A</div>
+  <div class="meta" style="margin-top:18px">
+    By Pancho Serrano &nbsp;|&nbsp; Roofers Going Digital — Strategic Partners<br>
+    Google Premier Partner &nbsp;|&nbsp; HubSpot Partner &nbsp;|&nbsp; GAF Speaker
+  </div>
+</div></div>
+</div>
+
+<!-- S1: AGENDA -->
+<div class="slide">
+<div class="si">
+<div class="sh navy">
+  <div class="sn">0</div>
+  <div class="st"><h2>Session Agenda</h2><p>45 minutes of strategy and application — plus 15 minutes Q&A</p></div>
+  <span class="timer-pill">60 MIN TOTAL</span>
+</div>
+<div class="body b2">
+  <div class="col">
+    <div class="lbl">First Half — Foundation</div>
+    <div class="card accent"><h4>1 — The Reality Check <span style="color:#4a5a7a;font-weight:400;font-size:10px">&nbsp;8 min</span></h4><p>AI is already here — in Google, in your CRM, in your ads. Why residential roofers must adapt now.</p></div>
+    <div class="card accent"><h4>2 — AI Foundations Made Simple <span style="color:#4a5a7a;font-weight:400;font-size:10px">&nbsp;7 min</span></h4><p>What LLMs, prompts, and AI agents really mean — without the technical jargon.</p></div>
+    <div class="card accent"><h4>3 — Prompt Engineering (Hands-On) <span style="color:#4a5a7a;font-weight:400;font-size:10px">&nbsp;8 min</span></h4><p>The CRIT Framework. Live example: building a follow-up sequence in real time.</p></div>
+    <div class="card accent"><h4>4 — SEO → AEO → GEO <span style="color:#4a5a7a;font-weight:400;font-size:10px">&nbsp;7 min</span></h4><p>The evolution of search visibility — and how to position for AI-powered discovery.</p></div>
+  </div>
+  <div class="col">
+    <div class="lbl blue">Second Half — Application</div>
+    <div class="card blue"><h4>5 — AI in Sales & Speed-to-Lead <span style="color:#4a5a7a;font-weight:400;font-size:10px">&nbsp;7 min</span></h4><p>AI-assisted follow-up, response time, and CRM enhancements that close more jobs.</p></div>
+    <div class="card blue"><h4>6 — AI in Roofing Operations <span style="color:#4a5a7a;font-weight:400;font-size:10px">&nbsp;5 min</span></h4><p>Tools for meetings, communication, and estimating. Reduce friction — immediately.</p></div>
+    <div class="card blue"><h4>Closing — AI as a Multiplier <span style="color:#4a5a7a;font-weight:400;font-size:10px">&nbsp;3 min</span></h4><p>Building an AI-ready roofing business. Marketing + sales in the AI era.</p></div>
+    <div class="card blue"><h4>Q&A <span style="color:#4a5a7a;font-weight:400;font-size:10px">&nbsp;15 min</span></h4><p>Open floor. Questions on any topic from today's session.</p></div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- S2: REALITY CHECK -->
+<div class="slide">
+<div class="si">
+<div class="sh orange">
+  <div class="sn">1</div>
+  <div class="st"><h2>The Reality Check: AI Is Already Here</h2><p>You are already using AI — you just did not know it was called that</p></div>
+  <span class="cat cm">8 MIN</span>
+</div>
+<div class="body b2">
+  <div class="col">
+    <div class="lbl">AI is embedded in tools you already use</div>
+    <div class="card accent"><h4>Google Search & Maps</h4><p>AI determines which roofers appear in the Local 3-Pack and AI Overviews. Your ranking is now partly decided by an algorithm you cannot see.</p></div>
+    <div class="card accent"><h4>Facebook & Google Ads</h4><p>Smart Bidding, audience targeting, and ad optimization are all AI-driven. When you run ads — AI is deciding who sees them.</p></div>
+    <div class="card accent"><h4>CRM Systems</h4><p>HubSpot Breeze AI, GoHighLevel AI, and JobNimbus all have AI features built in. Most contractors have them turned off without knowing.</p></div>
+    <div class="card accent"><h4>Estimating Platforms</h4><p>EagleView, Hover, and Roofle use AI to generate measurements, reports, and instant estimates from aerial imagery.</p></div>
+  </div>
+  <div class="col">
+    <div class="lbl blue">Why this matters right now</div>
+    <div class="stat-row">
+      <div class="stat"><div class="val">73%</div><p>of homeowners use AI or AI-powered search before calling a contractor</p></div>
+      <div class="stat"><div class="val b">5 min</div><p>average response time of top-performing roofing companies using AI automation</p></div>
+      <div class="stat"><div class="val g">2x</div><p>close rate improvement when follow-up happens within the first hour of a lead</p></div>
+    </div>
+    <div class="quote" style="margin-top:8px">
+      <p>"AI is not replacing roofing contractors. AI is replacing roofing contractors who do not use AI."</p>
+      <div class="attr">— Pancho Serrano, Roofers Going Digital</div>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <h4>The competitive window is right now</h4>
+      <p>Most small residential roofing contractors are still not using AI strategically. The contractors who build AI into their systems in the next 12–18 months will have an unfair advantage for the next decade.</p>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- S3: AI FOUNDATIONS -->
+<div class="slide">
+<div class="si">
+<div class="sh teal">
+  <div class="sn">2</div>
+  <div class="st"><h2>AI Foundations Made Simple</h2><p>What the terms actually mean — without the tech jargon</p></div>
+  <span class="cat cc">7 MIN</span>
+</div>
+<div class="body b2">
+  <div class="col">
+    <div class="lbl teal">Key terms — plain language definitions</div>
+    <div class="card teal"><h4>AI — Artificial Intelligence</h4><p>Software that can understand, reason, and generate responses based on patterns learned from massive amounts of text, data, and examples. Think of it as a very fast, very well-read business consultant.</p></div>
+    <div class="card teal"><h4>LLM — Large Language Model</h4><p>The engine behind ChatGPT and Claude. It has read billions of documents and learned how to respond like an expert in almost any field — including roofing, sales, and marketing.</p></div>
+    <div class="card teal"><h4>Prompt</h4><p>The instruction you give to an AI tool. The quality of your output depends entirely on the quality of your prompt. Better prompt = better result. This is the skill you are learning today.</p></div>
+    <div class="card teal"><h4>AI Agent</h4><p>An AI that can take actions — not just respond. It can send emails, update your CRM, schedule appointments, and follow up with leads automatically. This is where roofing automation is heading.</p></div>
+  </div>
+  <div class="col">
+    <div class="lbl">What AI can and cannot do for your business</div>
+    <div class="row2">
+      <div class="mini"><span class="badge bg">AI CAN</span><h5>Write & create faster</h5><p>Ad copy, email sequences, social posts, scripts, proposals — in seconds.</p></div>
+      <div class="mini"><span class="badge bg">AI CAN</span><h5>Plan & strategize</h5><p>Build 90-day plans, content calendars, follow-up sequences, and SOPs on demand.</p></div>
+      <div class="mini"><span class="badge bg">AI CAN</span><h5>Automate follow-up</h5><p>Send the right message at the right time — without you touching it.</p></div>
+      <div class="mini"><span class="badge bg">AI CAN</span><h5>Analyze & recommend</h5><p>Review your ad performance, website copy, and pipeline — and tell you what to fix.</p></div>
+    </div>
+    <hr class="divider">
+    <div class="row2">
+      <div class="mini"><span class="badge ba">CANNOT</span><h5>Replace your reputation</h5><p>Trust is built through real relationships, reviews, and consistent delivery.</p></div>
+      <div class="mini"><span class="badge ba">CANNOT</span><h5>Replace job site photos</h5><p>Real before/after photos, real crews, real work — AI cannot fake authenticity.</p></div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- S4: PROMPT ENGINEERING -->
+<div class="slide">
+<div class="si">
+<div class="sh purple">
+  <div class="sn">3</div>
+  <div class="st"><h2>Prompt Engineering for Roofing Sales & Marketing</h2><p>The CRIT Framework — how to talk to AI like a business owner</p></div>
+  <span class="cat cm">8 MIN — HANDS ON</span>
+</div>
+<div class="crit">
+  <div class="crit-card c1">
+    <div class="letter">C</div>
+    <h4>Context</h4>
+    <p>Tell AI exactly who you are, what your company does, and what situation you are in. The more specific, the better the output.</p>
+    <div class="ex">"I own a residential roofing company in Austin, TX doing $800K/year. My clients are homeowners who just experienced storm damage."</div>
+  </div>
+  <div class="crit-card c2">
+    <div class="letter">R</div>
+    <h4>Role</h4>
+    <p>Tell AI who to be. Give it a specific expert identity that matches what you need — not just "a marketing expert."</p>
+    <div class="ex">"Act as a roofing sales coach who specializes in residential storm damage follow-up and closing strategies."</div>
+  </div>
+  <div class="crit-card c3">
+    <div class="letter">I</div>
+    <h4>Interview</h4>
+    <p>Ask AI to ask YOU questions before it responds. This forces personalization and prevents generic output.</p>
+    <div class="ex">"Before you build my follow-up sequence, ask me 3 questions about my current process and my most common objection."</div>
+  </div>
+  <div class="crit-card c4">
+    <div class="letter">T</div>
+    <h4>Task + Format</h4>
+    <p>Tell AI exactly what to build and how to structure the output — table, steps, email, script, checklist, or calendar.</p>
+    <div class="ex">"Build a 5-touch follow-up sequence. Format: day, channel (call/text/email), and the exact message to send."</div>
+  </div>
+</div>
+<div class="col" style="border:none;padding:12px 18px 10px">
+  <div class="lbl">Live example — run this prompt now</div>
+  <div class="prompt-box">
+    <div class="pl">Full CRIT prompt — residential roofing follow-up sequence</div>
+    <p>"I own a residential roofing company called <strong>[Company]</strong> in <strong>[City]</strong>. We specialize in storm damage restoration. Last week I sent 12 estimates and only 3 responded. <strong>Act as a roofing sales coach with experience in storm restoration follow-up.</strong> Before building my sequence, <strong>ask me 3 questions</strong> about my typical homeowner and their most common objection. Then <strong>build a 5-touch follow-up sequence</strong> for homeowners who received an estimate but went silent. Format as: Day | Channel | Message. Keep tone professional and helpful — not pushy."</p>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- S5: SEO AEO GEO -->
+<div class="slide">
+<div class="si">
+<div class="sh green">
+  <div class="sn">4</div>
+  <div class="st"><h2>SEO — AEO — GEO: The Evolution of Visibility</h2><p>How homeowners find roofers — and how that is changing faster than most people realize</p></div>
+  <span class="cat cs">7 MIN</span>
+</div>
+<div class="evo">
+  <div class="evo-step e1">
+    <div class="evo-num">01</div>
+    <div class="evo-label">SEO</div>
+    <h4>Search Engine Optimization</h4>
+    <p>Ranking on Google through keywords, backlinks, Google Business Profile, and local service pages. Still essential — but no longer sufficient on its own.</p>
+    <ul>
+      <li>Google Business Profile optimization</li>
+      <li>Local service pages by city</li>
+      <li>On-page keywords and meta tags</li>
+      <li>Google reviews and NAP consistency</li>
+      <li>Google Local Services Ads (LSA)</li>
+    </ul>
+    <div class="evo-now"><p>Still the foundation. If you are not in the Local 3-Pack — this is your first priority.</p></div>
+  </div>
+  <div class="evo-step e2">
+    <div class="evo-num">02</div>
+    <div class="evo-label">AEO</div>
+    <h4>Answer Engine Optimization</h4>
+    <p>Appearing in AI-generated answers when homeowners ask questions — on Google AI Overviews, Perplexity, and voice search. Your content must answer questions, not just rank for keywords.</p>
+    <ul>
+      <li>FAQ pages answering real homeowner questions</li>
+      <li>Structured content with clear headings</li>
+      <li>Educational blog posts and how-to guides</li>
+      <li>Schema markup for local business</li>
+      <li>"What does a roof replacement cost in [City]?"</li>
+    </ul>
+    <div class="evo-now"><p>Ask: does your website answer the questions homeowners type into Google today?</p></div>
+  </div>
+  <div class="evo-step e3">
+    <div class="evo-num">03</div>
+    <div class="evo-label">GEO</div>
+    <h4>Generative Engine Optimization</h4>
+    <p>Being the answer when a homeowner asks ChatGPT, Claude, or Gemini to recommend a roofer in their area. AI search engines pull from trusted, well-structured, frequently cited sources.</p>
+    <ul>
+      <li>Consistent brand presence across all platforms</li>
+      <li>Strong review volume and sentiment</li>
+      <li>Cited in industry directories and news</li>
+      <li>Content that AI tools reference and quote</li>
+      <li>Authority positioning in your local market</li>
+    </ul>
+    <div class="evo-now" style="background:#0a1a0a;border-color:#1a3a1a"><p>The question is no longer "are you on page 1?" It is "are you the answer AI gives when someone asks for a roofer?"</p></div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- S6: AI IN SALES -->
+<div class="slide">
+<div class="si">
+<div class="sh red">
+  <div class="sn">5</div>
+  <div class="st"><h2>AI in Sales & Speed-to-Lead</h2><p>The fastest follow-up wins — and AI makes fast follow-up automatic</p></div>
+  <span class="cat cm">7 MIN</span>
+</div>
+<div class="body b2">
+  <div class="col">
+    <div class="lbl">The speed-to-lead problem in roofing</div>
+    <div class="stat-row">
+      <div class="stat"><div class="val">78%</div><p>of sales go to the first company that responds to a lead</p></div>
+      <div class="stat"><div class="val b">21x</div><p>more likely to qualify a lead if called within 5 minutes vs. 30 minutes</p></div>
+      <div class="stat"><div class="val g">7</div><p>average follow-up touches needed before a homeowner makes a decision</p></div>
+    </div>
+    <div class="lbl" style="margin-top:10px">How AI fixes the follow-up gap</div>
+    <div class="flow">
+      <div class="fstep">Lead comes in</div>
+      <div class="farrow">→</div>
+      <div class="fstep">AI sends instant text/email</div>
+      <div class="farrow">→</div>
+      <div class="fstep">CRM pipeline updated</div>
+      <div class="farrow">→</div>
+      <div class="fstep">You get a call alert</div>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <h4>AI follow-up does not replace you</h4>
+      <p>AI handles the first 3–4 touches automatically — keeping the lead warm until you or your sales rep can have a real conversation. It buys you time without losing the lead.</p>
+    </div>
+  </div>
+  <div class="col">
+    <div class="lbl blue">CRM enhancements powered by AI</div>
+    <div class="mini"><span class="badge bb2">HubSpot Breeze AI</span><h5>Instant lead summaries</h5><p>AI reads the lead record and generates a summary before your rep makes the call — so they walk in prepared, not cold.</p></div>
+    <div class="mini" style="margin-top:8px"><span class="badge bb2">AI Sequences</span><h5>Automated nurture by stage</h5><p>Different AI-written messages trigger based on where the lead is in your pipeline — new lead, unsold estimate, or cold contact reactivation.</p></div>
+    <div class="mini" style="margin-top:8px"><span class="badge bb2">AI Deal Scoring</span><h5>Prioritize your hottest leads</h5><p>AI analyzes behavior (opens, clicks, time on site) and tells your sales team which leads to call first — not which ones came in first.</p></div>
+    <div class="quote" style="margin-top:8px">
+      <p>"You do not need more leads. You need a better system to follow up on the leads you already have — and AI builds that system for you."</p>
+      <div class="attr">— Pancho Serrano</div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- S7: OPERATIONS -->
+<div class="slide">
+<div class="si">
+<div class="sh slate">
+  <div class="sn">6</div>
+  <div class="st"><h2>AI in Roofing Operations</h2><p>Reduce friction in daily workflows — practical tools you can use this week</p></div>
+  <span class="cat cc">5 MIN</span>
+</div>
+<div class="body b3">
+  <div class="col">
+    <div class="lbl">Meetings & communication</div>
+    <div class="mini"><span class="badge bb2">Fireflies.ai / Otter.ai</span><h5>AI meeting notes</h5><p>Every sales call, team meeting, and client conversation automatically transcribed, summarized, and turned into action items. Never lose a commitment again.</p></div>
+    <div class="mini" style="margin-top:8px"><span class="badge bb2">ChatGPT / Claude</span><h5>Proposal & email drafting</h5><p>Write professional proposals, follow-up emails, and client communications in seconds. Give AI the job details — it writes the message. You review and send.</p></div>
+    <div class="mini" style="margin-top:8px"><span class="badge bb2">Loom + AI Summary</span><h5>Video updates to clients</h5><p>Record a 60-second job update video. AI writes the summary. Clients feel informed — without a phone call.</p></div>
+  </div>
+  <div class="col">
+    <div class="lbl teal">Estimating & measurement</div>
+    <div class="mini"><span class="badge bg">EagleView / Hover</span><h5>AI aerial measurement</h5><p>Upload an address — AI delivers a complete roof measurement report in minutes. No ladder. No manual takeoff. Accurate enough for most residential quotes.</p></div>
+    <div class="mini" style="margin-top:8px"><span class="badge bg">Roofle</span><h5>Instant online estimates</h5><p>Homeowners get an instant estimate range on your website before they even call. Qualifies interest and sets price expectations early in the process.</p></div>
+    <div class="mini" style="margin-top:8px"><span class="badge bg">CompanyCam + AI</span><h5>Job site documentation</h5><p>AI organizes job photos by project automatically — before, during, and after. Builds your trust portfolio and simplifies insurance documentation.</p></div>
+  </div>
+  <div class="col">
+    <div class="lbl">Content & marketing ops</div>
+    <div class="mini"><span class="badge ba">Canva AI</span><h5>Branded content in seconds</h5><p>Generate social media graphics, before/after posts, and flyers using your brand colors and photos — without a designer.</p></div>
+    <div class="mini" style="margin-top:8px"><span class="badge ba">Opus Clip / CapCut AI</span><h5>Short-form video from long</h5><p>Record one 10-minute walkthrough video. AI cuts it into 5 platform-ready Reels and TikToks — automatically captioned and formatted.</p></div>
+    <div class="mini" style="margin-top:8px"><span class="badge ba">ChatGPT</span><h5>30-day content calendar</h5><p>One prompt builds your entire month of social content — platform, topic, caption, and hashtags. Run it once per month and your content team has a plan.</p></div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- S8: CLOSING -->
+<div class="slide">
+<div class="si">
+<div class="sh dark">
+  <div class="sn">7</div>
+  <div class="st"><h2>Closing: AI as a Multiplier</h2><p>AI amplifies structured systems — it does not create them from nothing</p></div>
+  <span class="cat cm">3 MIN</span>
+</div>
+<div class="body b3">
+  <div class="col">
+    <div class="lbl">The AI multiplier formula</div>
+    <div class="card accent"><h4>Strong brand + AI = more trust, faster</h4><p>AI helps you create consistent content, messaging, and communication — but only if you have a clear brand foundation to start from.</p></div>
+    <div class="card accent" style="margin-top:8px"><h4>Good CRM + AI = more revenue from existing leads</h4><p>AI automates follow-up, scores leads, and drafts messages. But it needs a CRM pipeline to operate inside. The system must exist first.</p></div>
+    <div class="card accent" style="margin-top:8px"><h4>Clear strategy + AI = faster execution</h4><p>AI builds your content calendar, follow-up sequences, and 90-day plans in minutes. But you must know your target market, your message, and your goal.</p></div>
+    <div class="quote" style="margin-top:8px">
+      <p>"AI is the accelerator. You are the engine. Without a strategy, AI just produces noise faster."</p>
+      <div class="attr">— Pancho Serrano</div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="lbl blue">Building an AI-ready roofing business</div>
+    <div class="mini"><span class="badge bg">Step 1</span><h5>Fix your foundation first</h5><p>Brand, website, Google Business Profile, and CRM must be in place before AI can amplify them.</p></div>
+    <div class="mini" style="margin-top:8px"><span class="badge bb2">Step 2</span><h5>Learn one prompt framework</h5><p>Master the CRIT framework. Use it daily. Every task you do manually today can be accelerated with a well-built prompt.</p></div>
+    <div class="mini" style="margin-top:8px"><span class="badge ba">Step 3</span><h5>Automate one thing this week</h5><p>Pick one repetitive task — follow-up emails, meeting notes, or social posts — and automate it with AI this week. Start small. Build momentum.</p></div>
+    <div class="mini" style="margin-top:8px"><span class="badge bg">Step 4</span><h5>Measure what changes</h5><p>Track your 4 key numbers: leads, estimates, jobs won, and average job value. AI only improves what you are already measuring.</p></div>
+  </div>
+  <div class="col">
+    <div class="lbl teal">Marketing + sales in the AI era</div>
+    <div class="card teal"><h4>The integrated system</h4><p>AI-era roofing companies do not run marketing and sales separately. Every lead captured by marketing enters an AI-assisted sales sequence automatically — no manual handoff, no dropped leads.</p></div>
+    <div class="pill-row" style="margin-top:8px">
+      <span class="pill pa">Brand builds trust</span>
+      <span class="pill pb">SEO/AEO drives traffic</span>
+      <span class="pill pg">AI nurtures leads</span>
+      <span class="pill pt">CRM closes jobs</span>
+    </div>
+    <div class="card" style="margin-top:8px"><h4>Your next step after today</h4><p>Go to chat.openai.com or claude.ai. Open an account. Run the CRIT prompt from slide 3 on your own business right now. Your strategy starts today — not next quarter.</p></div>
+    <div class="card" style="margin-top:8px"><h4>Connect with Pancho after this session</h4><p>roofersgoingdigital.com &nbsp;|&nbsp; 915-222-0119 &nbsp;|&nbsp; fserrano@roofersgoingdigital.com</p></div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- S9: Q&A -->
+<div class="slide">
+<div class="si">
+<div class="closing">
+  <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#e07020;margin-bottom:14px">Q&A — 15 Minutes</div>
+  <h2>Questions?</h2>
+  <p>Open floor — ask anything about AI, prompt engineering, SEO/AEO/GEO, sales automation, tools, or how to apply any of today's concepts to your roofing business.</p>
+  <div class="contact-box">
+    <h3>Connect with Pancho Serrano</h3>
+    <p>fserrano@roofersgoingdigital.com &nbsp;|&nbsp; 915-222-0119 &nbsp;|&nbsp; roofersgoingdigital.com<br>
+    LinkedIn · YouTube · Instagram · Facebook · TikTok · @roofersgoingdigital</p>
+  </div>
+  <div class="pill-row" style="justify-content:center;margin-bottom:16px">
+    <span class="pill pa">Google Premier Partner</span>
+    <span class="pill pb">HubSpot Partner</span>
+    <span class="pill pg">GAF Speaker</span>
+    <span class="pill pt">RGD TV — 44+ Episodes</span>
+  </div>
+  <div class="footnote">
+    Roofers Going Digital — Strategic Partners &nbsp;|&nbsp; Austin, Texas<br>
+    AI for Residential Roofers: Turning Marketing & Sales into a Smarter System<br>
+    Scan the QR code to download today's handouts and book a strategy call
+  </div>
+</div>
+</div>
+</div>
+
+</div>
+
+<!-- THUMBS -->
+<div class="thumbs" id="th">
+  <div class="th active" onclick="g(0)">Cover</div>
+  <div class="th" onclick="g(1)">Agenda</div>
+  <div class="th" onclick="g(2)">S1<br>Reality</div>
+  <div class="th" onclick="g(3)">S2<br>Foundations</div>
+  <div class="th" onclick="g(4)">S3<br>Prompts</div>
+  <div class="th" onclick="g(5)">S4<br>SEO/AEO</div>
+  <div class="th" onclick="g(6)">S5<br>Sales AI</div>
+  <div class="th" onclick="g(7)">S6<br>Operations</div>
+  <div class="th" onclick="g(8)">Closing</div>
+  <div class="th" onclick="g(9)">Q&A</div>
+</div>
+
+<div class="nav">
+  <button id="pv" onclick="p()" disabled>Previous</button>
+  <span class="counter" id="ct">Slide 1 of 10</span>
+  <button id="nx" onclick="n()">Next</button>
+</div>
+</div>
+
+<script>
+var c=0,t=10;
+var sl=document.querySelectorAll('.slide');
+var th=document.querySelectorAll('.th');
+function g(n){
+  sl[c].classList.remove('active');
+  th[c].classList.remove('active');
+  c=n;
+  sl[c].classList.add('active');
+  th[c].classList.add('active');
+  th[c].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  document.getElementById('ct').textContent='Slide '+(c+1)+' of '+t;
+  document.getElementById('pv').disabled=(c===0);
+  document.getElementById('nx').disabled=(c===t-1);
+  document.getElementById('pb').style.width=Math.round(((c+1)/t)*100)+'%';
+}
+function n(){if(c<t-1)g(c+1);}
+function p(){if(c>0)g(c-1);}
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key===' ')n();
+  if(e.key==='ArrowLeft')p();
+});
+</script>
